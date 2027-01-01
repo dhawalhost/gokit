@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+---
+
+## [v0.12.0] - 2027-01-01
+
+Upgrading needs Go `1.26.12` or newer. Responses always include `data` now, and dashboards that match unrouted requests by raw path need to match `unmatched`.
+
 ### Security
 
 - **`middleware`, `audit`**: Paths in request logs and audit events now mask the values of chi route parameters that hold credentials (`{token}`, `{secret}`, `{sig}`, `{key}`, `{code}` and similar), including on requests refused for using the wrong method. `/reset/{token}` is recorded as `/reset/********`.
