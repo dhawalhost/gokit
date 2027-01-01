@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`observability`**: `Tracing` names spans by route, such as `GET /users/{id}`. It used the raw path, because it ran before the route was known. Client spans no longer record passwords or sensitive query parameters in `http.url`.
 - **`client`**: Retry logs redact passwords and sensitive query parameters in URLs and errors.
 - **Dependencies**: Bumped `github.com/go-chi/chi/v5` to `v5.5.0`, which fixes GO-2026-6824, and `golang.org/x/net` to `v0.64.0`, which fixes GO-2026-7051 (reachable from `observability`'s HTTP client).
+- **Toolchain**: Go `1.26.12`, which fixes five vulnerabilities in the `1.26.11` standard library.
 
 ### Fixed
 
