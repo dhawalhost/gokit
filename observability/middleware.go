@@ -15,14 +15,21 @@ import (
 )
 
 // routePattern extracts the matched route template (e.g. "/users/{id}")
-// from Chi context to avoid high-cardinality Prometheus time series.
+// from Chi context to avoid high-cardinality Prometheus time series. Call it after the
+// request has been routed. Requests that matched no route share one label, because their
+// paths are chosen by the caller and would otherwise create unlimited series.
 func routePattern(r *http.Request) string {
 	rctx := chi.RouteContext(r.Context())
-	if rctx != nil && rctx.RoutePattern() != "" {
-		return rctx.RoutePattern()
+	if rctx == nil {
+		return r.URL.Path
 	}
-	return r.URL.Path
+	if p := rctx.RoutePattern(); p != "" {
+		return p
+	}
+	return unmatchedRoute
 }
+
+const unmatchedRoute = "unmatched"
 
 // HTTPMetrics returns a middleware that records Prometheus metrics for each request
 // into the provided Registry.
@@ -69,16 +76,17 @@ func Tracing(serviceName string) func(http.Handler) http.Handler {
 	tracer := otel.Tracer(serviceName)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			path := routePattern(r)
-			ctx, span := tracer.Start(r.Context(), fmt.Sprintf("%s %s", r.Method, path))
+			// The route isn't known until the request has been served, so the span gets its
+			// full name afterwards. The raw path could hold credentials.
+			ctx, span := tracer.Start(r.Context(), r.Method)
 			defer span.End()
-			span.SetAttributes(
-				attribute.String("http.method", r.Method),
-				attribute.String("http.path", path),
-			)
+			span.SetAttributes(attribute.String("http.method", r.Method))
 			rec := &mw.StatusRecorder{ResponseWriter: w, Status: http.StatusOK}
-			next.ServeHTTP(rec, r.WithContext(ctx))
-			span.SetAttributes(attribute.Int("http.status_code", rec.Status))
+			r = r.WithContext(ctx)
+			next.ServeHTTP(rec, r)
+			path := routePattern(r)
+			span.SetName(fmt.Sprintf("%s %s", r.Method, path))
+			span.SetAttributes(attribute.String("http.path", path), attribute.Int("http.status_code", rec.Status))
 			if rec.Status >= 500 {
 				span.SetStatus(codes.Error, http.StatusText(rec.Status))
 			}

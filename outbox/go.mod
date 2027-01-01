@@ -1,6 +1,6 @@
 module github.com/dhawalhost/gokit/outbox
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/dhawalhost/gokit v0.11.0
@@ -9,6 +9,7 @@ require (
 )
 
 require (
+	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect

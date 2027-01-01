@@ -1,6 +1,6 @@
 module github.com/dhawalhost/gokit/test/integration
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/dhawalhost/gokit v0.11.0
@@ -15,6 +15,7 @@ require (
 	github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f // indirect
 	github.com/dhawalhost/gokit/x v0.11.0 // indirect
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
+	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
