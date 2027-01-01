@@ -2,11 +2,12 @@ package logger
 
 import (
 	"fmt"
-	"strings"
 	"sync"
 
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
+
+	"github.com/dhawalhost/gokit/internal/redact"
 )
 
 var (
@@ -14,19 +15,6 @@ var (
 	globalOnce sync.Once
 	globalMu   sync.RWMutex
 )
-
-// isSensitiveKey checks whether a log field key is likely to contain sensitive data.
-func isSensitiveKey(key string) bool {
-	k := strings.ToLower(key)
-	return strings.Contains(k, "password") ||
-		strings.Contains(k, "secret") ||
-		strings.Contains(k, "token") ||
-		strings.Contains(k, "authorization") ||
-		strings.Contains(k, "cookie") ||
-		strings.Contains(k, "api_key") ||
-		strings.Contains(k, "apikey") ||
-		strings.Contains(k, "dsn")
-}
 
 // maskFields replaces sensitive field values with a standard masked placeholder.
 func maskFields(fields []zapcore.Field) []zapcore.Field {
@@ -36,8 +24,8 @@ func maskFields(fields []zapcore.Field) []zapcore.Field {
 	masked := make([]zapcore.Field, len(fields))
 	copy(masked, fields)
 	for i := range masked {
-		if isSensitiveKey(masked[i].Key) {
-			masked[i] = zap.String(masked[i].Key, "********")
+		if redact.IsSensitive(masked[i].Key) {
+			masked[i] = zap.String(masked[i].Key, redact.Placeholder)
 		}
 	}
 	return masked

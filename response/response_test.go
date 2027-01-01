@@ -126,3 +126,33 @@ func TestResponse_Helpers_TableDriven(t *testing.T) {
 		})
 	}
 }
+
+func TestResponse_DataIsAlwaysPresent(t *testing.T) {
+	tests := []struct {
+		name  string
+		write func(w http.ResponseWriter, r *http.Request)
+		want  string
+	}{
+		{"empty list", func(w http.ResponseWriter, r *http.Request) { response.Ok(w, r, []int{}) }, `[]`},
+		{"nil list", func(w http.ResponseWriter, r *http.Request) { response.Ok(w, r, []int(nil)) }, `[]`},
+		{"nil interface", func(w http.ResponseWriter, r *http.Request) { response.Ok[any](w, r, nil) }, `null`},
+		{"false", func(w http.ResponseWriter, r *http.Request) { response.Ok(w, r, false) }, `false`},
+		{"zero", func(w http.ResponseWriter, r *http.Request) { response.Ok(w, r, 0) }, `0`},
+		{"nil page", func(w http.ResponseWriter, r *http.Request) {
+			response.Paginated[int](w, r, nil, response.Pagination{})
+		}, `[]`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			tc.write(w, httptest.NewRequest(http.MethodGet, "/", nil))
+			var body map[string]json.RawMessage
+			if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			if got := string(body["data"]); got != tc.want {
+				t.Errorf("data is %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

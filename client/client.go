@@ -17,6 +17,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/dhawalhost/gokit/circuitbreaker"
+	"github.com/dhawalhost/gokit/internal/redact"
 	"github.com/dhawalhost/gokit/logger"
 	"github.com/dhawalhost/gokit/middleware"
 )
@@ -187,7 +188,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 				c.cfg.Logger.Warn("outbound retry skipped: retry budget exhausted",
 					zap.String("service", c.cfg.Name),
 					zap.String("method", req.Method),
-					zap.String("url", req.URL.String()),
+					zap.String("url", redact.URL(req.URL)),
 					zap.Int("attempt", attempt+1),
 				)
 				lastResp = resp
@@ -199,11 +200,11 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 			c.cfg.Logger.Warn("outbound HTTP request failed, retrying",
 				zap.String("service", c.cfg.Name),
 				zap.String("method", req.Method),
-				zap.String("url", req.URL.String()),
+				zap.String("url", redact.URL(req.URL)),
 				zap.Int("attempt", attempt+1),
 				zap.Duration("duration", duration),
 				zap.Duration("backoff", backoff),
-				zap.Error(err),
+				zap.Error(redact.Error(err)),
 			)
 
 			// Drain and close previous response body to allow connection reuse

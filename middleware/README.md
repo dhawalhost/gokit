@@ -9,7 +9,7 @@
 | Middleware | Description |
 |---|---|
 | `RequestID()` | Injects or propagates a sanitized `X-Request-ID` into request context and response headers |
-| `Logger(log)` | Logs HTTP method, path, status, latency, and client IP using structured Zap logging |
+| `Logger(log)` | Logs HTTP method, path, status, latency, and client IP using structured Zap logging; masks route parameters that hold credentials, such as `{token}` and `{sig}` |
 | `Recovery(log)` | Recovers from unexpected panics, prevents server crash, and returns structured 500 error |
 | `SecureHeaders()` | Injects defense-in-depth headers (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`) |
 | `CORS(origins)` | Configures Cross-Origin Resource Sharing with pre-flight caching |

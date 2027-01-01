@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/dhawalhost/gokit/internal/redact"
 )
 
 // extractIP extracts a client IP address, handling proxy headers (X-Forwarded-For, X-Real-IP).
@@ -90,13 +92,14 @@ func Middleware(recorder *Recorder) func(http.Handler) http.Handler {
 				reason = fmt.Sprintf("HTTP %d", sw.status)
 			}
 
+			path := redact.Path(r)
 			action := fmt.Sprintf("http.%s", strings.ToLower(r.Method))
 			_ = recorder.NewEvent(action).
-				WithResource("http_endpoint", r.URL.Path).
+				WithResource("http_endpoint", path).
 				WithStatus(status).
 				WithReason(reason).
 				WithMetadata("method", r.Method).
-				WithMetadata("path", r.URL.Path).
+				WithMetadata("path", path).
 				WithMetadata("status_code", sw.status).
 				WithMetadata("duration_ms", duration.Milliseconds()).
 				Record(r.Context())

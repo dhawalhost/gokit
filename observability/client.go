@@ -10,6 +10,8 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+
+	"github.com/dhawalhost/gokit/internal/redact"
 )
 
 // TraceRoundTripper wraps an http.RoundTripper to inject OpenTelemetry trace headers
@@ -41,7 +43,7 @@ func (t *TraceRoundTripper) RoundTrip(req *http.Request) (*http.Response, error)
 
 	span.SetAttributes(
 		attribute.String("http.method", req.Method),
-		attribute.String("http.url", req.URL.String()),
+		attribute.String("http.url", redact.URL(req.URL)),
 		attribute.String("http.host", req.URL.Host),
 	)
 

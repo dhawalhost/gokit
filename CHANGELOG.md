@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Security
+
+- **`middleware`, `audit`**: Paths in request logs and audit events now mask the values of chi route parameters that hold credentials (`{token}`, `{secret}`, `{sig}`, `{key}`, `{code}` and similar), including on requests refused for using the wrong method. `/reset/{token}` is recorded as `/reset/********`.
+- **`observability`**: `Tracing` names spans by route, such as `GET /users/{id}`. It used the raw path, because it ran before the route was known. Client spans no longer record passwords or sensitive query parameters in `http.url`.
+- **`client`**: Retry logs redact passwords and sensitive query parameters in URLs and errors.
+- **Dependencies**: Bumped `github.com/go-chi/chi/v5` to `v5.5.0`, which fixes GO-2026-6824, and `golang.org/x/net` to `v0.64.0`, which fixes GO-2026-7051 (reachable from `observability`'s HTTP client).
+
+### Fixed
+
+- **`response`**: `data` is always present. Empty lists were left out of the response, as were `0`, `false` and `""`. A `nil` list, including in `Paginated`, is written as `[]`.
+
+### Changed
+
+- **`observability`**: Requests that match no chi route are labelled `unmatched` in metrics and traces instead of by raw path, so callers can't create unlimited time series.
+
 ---
 
 ## [v0.11.0] - 2026-11-18

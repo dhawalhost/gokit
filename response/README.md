@@ -28,6 +28,10 @@
 
 ---
 
+`data` is always present. An empty or `nil` list is written as `[]`, and zero values such as `0` and `false` are kept.
+
+---
+
 ## Quick Start
 
 ```go
